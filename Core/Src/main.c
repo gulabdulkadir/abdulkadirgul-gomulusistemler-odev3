@@ -49,7 +49,6 @@ uint16_t sayac = 0;
 uint16_t sonuk_sayac = 0;
 uint8_t sonuk_mod = 0;
 uint32_t prev_tick_count = 0;
-
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -105,29 +104,28 @@ int main(void)
   } else {
       blink_count = flash_val; 
   }
+
   if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_RESET) {
       uint32_t start_time = HAL_GetTick();
       uint8_t reset_flag = 1;
       
-      // 3000 ms (3 saniye) boyunca butonu izle
       while(HAL_GetTick() - start_time < 3000) {
           if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET) { 
-              // 3 saniye dolmadan elini çekerse iptal et
               reset_flag = 0;
               break;
           }
       }
       
-      if (reset_flag == 1) { // 3 saniye boyunca hiç bırakılmadıysa
+      if (reset_flag == 1) { 
           blink_count = 4;
-          Flash_Write_BlinkCount(4); // Flash'ı 4 ile güncelle
+          Flash_Write_BlinkCount(4); 
           
-          // Kullanıcı parmağını çekene kadar sistemi burada beklet
           while(HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_RESET);
 
           __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_0);
       }
   }
+
   __HAL_TIM_CLEAR_IT(&htim2, TIM_IT_UPDATE);
   HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
@@ -290,40 +288,35 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
     Flash_Write_BlinkCount((uint16_t)blink_count);
   }
 }
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
-{ // 1. Fonksiyonun başlangıcı
-  if(htim->Instance == TIM2)
-  { // 2. TIM2 kontrolünün başlangıcı
 
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
+{ 
+  if(htim->Instance == TIM2)
+  { 
     if (sonuk_mod == 0)
-    { // 3. Yanıp sönme modunun başlangıcı
+    { 
       sayac++;
       GPIOC->ODR ^= GPIO_PIN_13;
 
       if (sayac >= (blink_count * 2))
-      { // 4. Kırpma kontrolü başlangıcı
-        sayac = 0;       // Sayacı sıfırla
-        sonuk_mod = 1;   // Bekleme moduna geç
-
-        // LED'i KESİN OLARAK SÖNDÜR 
-        // (Blue Pill genelde Active-Low'dur, o yüzden 1 (SET) yapıyoruz)
+      { 
+        sayac = 0;       
+        sonuk_mod = 1;   
         GPIOC->ODR |= GPIO_PIN_13; 
-      } // 4. Kırpma kontrolü bitişi
-    } // 3. Yanıp sönme modunun bitişi
-
+      } 
+    } 
     else
-    { // 5. Bekleme modunun başlangıcı
+    { 
       sonuk_sayac++;
       
       if (sonuk_sayac >= 4)
-      { // 6. Süre kontrolü başlangıcı
+      { 
         sonuk_sayac =  0;
         sonuk_mod = 0;
-      } // 6. Süre kontrolü bitişi
-    } // 5. Bekleme modunun bitişi
-
-  } // 2. TIM2 kontrolünün bitişi
-} // 1. Fonksiyonun bitişi
+      } 
+    } 
+  } 
+} 
 
 void Flash_Write_BlinkCount(uint16_t value) {
     HAL_FLASH_Unlock(); 
@@ -342,7 +335,6 @@ void Flash_Write_BlinkCount(uint16_t value) {
 
     HAL_FLASH_Lock(); 
 }
-
 /* USER CODE END 4 */
 
 /**
@@ -359,10 +351,11 @@ void Error_Handler(void)
   }
   /* USER CODE END Error_Handler_Debug */
 }
+
 #ifdef USE_FULL_ASSERT
 /**
   * @brief  Reports the name of the source file and the source line number
-  *         where the assert_param error has occurred.
+  * where the assert_param error has occurred.
   * @param  file: pointer to the source file name
   * @param  line: assert_param error line source number
   * @retval None
